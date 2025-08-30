@@ -1,0 +1,472 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #333;
+}
+
+#app {
+    width: 100%;
+    max-width: 1200px;
+    padding: 20px;
+}
+
+.screen {
+    display: none;
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: fadeIn 0.3s ease-in;
+}
+
+.screen.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h1 {
+    font-size: 2.5em;
+    color: #764ba2;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+h2 {
+    font-size: 1.5em;
+    color: #666;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+h3 {
+    font-size: 1.2em;
+    color: #555;
+    margin-bottom: 15px;
+}
+
+.door-selection {
+    margin: 30px 0;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+}
+
+.door-selection label {
+    display: block;
+    padding: 10px;
+    margin: 5px 0;
+    cursor: pointer;
+    transition: background 0.2s;
+    border-radius: 5px;
+}
+
+.door-selection label:hover {
+    background: #e9ecef;
+}
+
+.door-selection input[type="radio"] {
+    margin-right: 10px;
+}
+
+.door-selection input[type="number"] {
+    width: 60px;
+    padding: 4px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    margin-left: 5px;
+}
+
+.rules {
+    background: #f0f7ff;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+
+.rules ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.rules li {
+    padding: 8px 0;
+    padding-left: 25px;
+    position: relative;
+}
+
+.rules li:before {
+    content: "▶";
+    position: absolute;
+    left: 0;
+    color: #667eea;
+}
+
+.cost-info {
+    margin-top: 15px;
+    font-weight: bold;
+    color: #e74c3c;
+}
+
+.btn-primary, .btn-strategy, .btn-decision {
+    padding: 12px 30px;
+    font-size: 1.1em;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: 600;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    display: block;
+    margin: 30px auto 0;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.strategy-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin: 30px 0;
+}
+
+.btn-strategy {
+    flex: 1;
+    max-width: 200px;
+    background: #f8f9fa;
+    color: #333;
+    border: 2px solid #dee2e6;
+}
+
+.btn-strategy:hover {
+    background: #e9ecef;
+    border-color: #667eea;
+}
+
+.warning {
+    text-align: center;
+    color: #e67e22;
+    font-weight: 600;
+    margin-top: 20px;
+    padding: 15px;
+    background: #fff3cd;
+    border-radius: 8px;
+}
+
+.credit-display {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+.player-credits {
+    color: #27ae60;
+}
+
+.system-credits {
+    color: #3498db;
+}
+
+.game-number {
+    color: #666;
+}
+
+.game-message {
+    text-align: center;
+    font-size: 1.3em;
+    margin: 20px 0;
+    min-height: 40px;
+    color: #555;
+    font-weight: 500;
+}
+
+.doors-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+    margin: 30px 0;
+    padding: 20px;
+}
+
+.doors-large .door {
+    width: 100px;
+    height: 140px;
+    font-size: 1.5em;
+}
+
+.doors-medium .door {
+    width: 70px;
+    height: 100px;
+    font-size: 1.2em;
+}
+
+.doors-small .door {
+    width: 50px;
+    height: 70px;
+    font-size: 1em;
+}
+
+.door {
+    background: linear-gradient(135deg, #8e9eab, #eef2f3);
+    border: 3px solid #495057;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    font-weight: bold;
+}
+
+.door:hover:not(.opened) {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.door.selected {
+    border-color: #764ba2;
+    border-width: 4px;
+    background: linear-gradient(135deg, #dda0dd, #f8bbd0);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+}
+
+.door.opened {
+    cursor: default;
+    animation: doorOpen 0.5s ease-out;
+}
+
+@keyframes doorOpen {
+    0% { transform: rotateY(0); }
+    100% { transform: rotateY(15deg); }
+}
+
+.door.goat {
+    background: #ffebee;
+    border-color: #e74c3c;
+    font-size: 2em;
+}
+
+.door.car {
+    background: #e8f5e9;
+    border-color: #27ae60;
+    font-size: 2em;
+    animation: celebrate 1s ease-out;
+}
+
+@keyframes celebrate {
+    0%, 100% { transform: scale(1) rotate(0); }
+    25% { transform: scale(1.1) rotate(5deg); }
+    75% { transform: scale(1.1) rotate(-5deg); }
+}
+
+.door-number {
+    font-size: 0.8em;
+    color: #495057;
+}
+
+.decision-panel {
+    background: #fff3cd;
+    border: 2px solid #ffc107;
+    border-radius: 10px;
+    padding: 25px;
+    margin: 20px 0;
+    animation: slideUp 0.4s ease-out;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.decision-panel.hidden {
+    display: none;
+}
+
+.decision-message {
+    text-align: center;
+    font-size: 1.2em;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: #856404;
+}
+
+.decision-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+}
+
+.btn-decision {
+    padding: 15px 25px;
+    background: #f8f9fa;
+    border: 2px solid #dee2e6;
+    position: relative;
+}
+
+.btn-decision.strategy-match {
+    background: #d4edda;
+    border-color: #28a745;
+}
+
+.btn-decision.strategy-deviation {
+    background: #fff3cd;
+    border-color: #ffc107;
+}
+
+.cost-indicator {
+    display: block;
+    font-size: 0.8em;
+    margin-top: 5px;
+    font-weight: normal;
+}
+
+.stats-panel {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.stats-panel.hidden {
+    display: none;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin: 15px 0;
+}
+
+.stat-item {
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 5px;
+}
+
+.stat-label {
+    color: #666;
+    font-size: 0.9em;
+}
+
+.stat-value {
+    font-weight: bold;
+    color: #333;
+    margin-left: 5px;
+}
+
+.probability-display {
+    margin-top: 20px;
+    padding: 15px;
+    background: #e7f3ff;
+    border-left: 4px solid #3498db;
+    border-radius: 5px;
+}
+
+.probability-display.hidden {
+    display: none;
+}
+
+.probability-display p {
+    margin: 5px 0;
+    color: #2c3e50;
+}
+
+#game-over-screen {
+    text-align: center;
+}
+
+#game-over-title {
+    font-size: 2.5em;
+    margin-bottom: 20px;
+}
+
+#game-over-message {
+    font-size: 1.3em;
+    color: #666;
+    margin-bottom: 30px;
+}
+
+#final-stats {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+    text-align: left;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+#final-stats h3 {
+    margin-bottom: 15px;
+    color: #555;
+}
+
+#final-stats p {
+    margin: 8px 0;
+    color: #666;
+}
+
+.prompt {
+    font-size: 1.2em;
+    text-align: center;
+    margin-bottom: 20px;
+    color: #555;
+}
+
+@media (max-width: 768px) {
+    .doors-container {
+        padding: 10px;
+    }
+    
+    .doors-large .door {
+        width: 80px;
+        height: 110px;
+    }
+    
+    .strategy-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .decision-buttons {
+        flex-direction: column;
+    }
+    
+    .btn-decision {
+        width: 100%;
+    }
+}

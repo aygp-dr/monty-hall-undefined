@@ -1,0 +1,10 @@
+target/
+pkg/
+Cargo.lock
+node_modules/
+.DS_Store
+*.swp
+*.swo
+*~
+.idea/
+.vscode/

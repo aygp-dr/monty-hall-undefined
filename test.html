@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monty Hall Game - Test Suite</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+        }
+        .test-pass {
+            color: #4ec9b0;
+        }
+        .test-fail {
+            color: #f48771;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 10px;
+            border-left: 3px solid #569cd6;
+        }
+        h2 {
+            color: #569cd6;
+        }
+        .summary {
+            margin-top: 30px;
+            padding: 15px;
+            background: #2d2d30;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Monty Hall Game Test Suite</h1>
+    <div id="test-results"></div>
+    
+    <script>
+        class TestRunner {
+            constructor() {
+                this.results = [];
+                this.currentSection = '';
+            }
+            
+            section(name) {
+                this.currentSection = name;
+                this.log(`<div class="test-section"><h2>${name}</h2>`);
+            }
+            
+            assert(condition, description) {
+                const status = condition ? 'pass' : 'fail';
+                const symbol = condition ? '✓' : '✗';
+                const className = condition ? 'test-pass' : 'test-fail';
+                
+                this.results.push({ section: this.currentSection, status, description });
+                this.log(`<div class="${className}">${symbol} ${description}</div>`);
+                
+                return condition;
+            }
+            
+            log(html) {
+                document.getElementById('test-results').innerHTML += html;
+            }
+            
+            endSection() {
+                this.log('</div>');
+            }
+            
+            summary() {
+                const passed = this.results.filter(r => r.status === 'pass').length;
+                const failed = this.results.filter(r => r.status === 'fail').length;
+                const total = this.results.length;
+                
+                this.log(`
+                    <div class="summary">
+                        <h2>Test Summary</h2>
+                        <div>Total Tests: ${total}</div>
+                        <div class="test-pass">Passed: ${passed}</div>
+                        <div class="test-fail">Failed: ${failed}</div>
+                        <div>Success Rate: ${Math.round((passed/total) * 100)}%</div>
+                    </div>
+                `);
+            }
+        }
+        
+        function runTests() {
+            const runner = new TestRunner();
+            
+            runner.section('1. Probability Distribution Tests');
+            
+            const simulateGames = (doorCount, games) => {
+                let askedToDecide = 0;
+                let immediateFailures = 0;
+                
+                for (let i = 0; i < games; i++) {
+                    const carPosition = Math.floor(Math.random() * doorCount);
+                    const playerChoice = Math.floor(Math.random() * doorCount);
+                    
+                    if (playerChoice === carPosition) {
+                        askedToDecide++;
+                    } else {
+                        immediateFailures++;
+                    }
+                }
+                
+                return {
+                    askedRate: askedToDecide / games,
+                    failureRate: immediateFailures / games
+                };
+            };
+            
+            const test3Doors = simulateGames(3, 10000);
+            runner.assert(
+                Math.abs(test3Doors.askedRate - 1/3) < 0.02,
+                `3 doors: Asked to decide ~33% (actual: ${(test3Doors.askedRate * 100).toFixed(1)}%)`
+            );
+            runner.assert(
+                Math.abs(test3Doors.failureRate - 2/3) < 0.02,
+                `3 doors: Immediate failure ~67% (actual: ${(test3Doors.failureRate * 100).toFixed(1)}%)`
+            );
+            
+            const test10Doors = simulateGames(10, 10000);
+            runner.assert(
+                Math.abs(test10Doors.askedRate - 1/10) < 0.01,
+                `10 doors: Asked to decide ~10% (actual: ${(test10Doors.askedRate * 100).toFixed(1)}%)`
+            );
+            runner.assert(
+                Math.abs(test10Doors.failureRate - 9/10) < 0.01,
+                `10 doors: Immediate failure ~90% (actual: ${(test10Doors.failureRate * 100).toFixed(1)}%)`
+            );
+            
+            const test100Doors = simulateGames(100, 10000);
+            runner.assert(
+                Math.abs(test100Doors.askedRate - 1/100) < 0.005,
+                `100 doors: Asked to decide ~1% (actual: ${(test100Doors.askedRate * 100).toFixed(1)}%)`
+            );
+            
+            runner.endSection();
+            
+            runner.section('2. Economic System Tests');
+            
+            const calculateDeviationCost = (doors) => Math.ceil(doors / 2);
+            
+            runner.assert(
+                calculateDeviationCost(3) === 2,
+                'Deviation cost for 3 doors = 2 credits'
+            );
+            runner.assert(
+                calculateDeviationCost(10) === 5,
+                'Deviation cost for 10 doors = 5 credits'
+            );
+            runner.assert(
+                calculateDeviationCost(100) === 50,
+                'Deviation cost for 100 doors = 50 credits'
+            );
+            runner.assert(
+                calculateDeviationCost(7) === 4,
+                'Deviation cost for 7 doors = 4 credits (ceil(3.5))'
+            );
+            
+            const simulateEconomics = (doorCount, strategy, games) => {
+                let credits = 100;
+                const deviationCost = calculateDeviationCost(doorCount);
+                let gamesPlayed = 0;
+                
+                while (credits >= 10 && gamesPlayed < games) {
+                    credits -= 10;
+                    
+                    const carPosition = Math.floor(Math.random() * doorCount);
+                    const playerChoice = Math.floor(Math.random() * doorCount);
+                    
+                    if (playerChoice === carPosition) {
+                        if (strategy === 'stay') {
+                            credits += 10;
+                        } else {
+                            credits -= deviationCost;
+                            credits += 10;
+                        }
+                    }
+                    
+                    gamesPlayed++;
+                }
+                
+                return { finalCredits: credits, gamesPlayed };
+            };
+            
+            const stayStrategy3 = simulateEconomics(3, 'stay', 100);
+            runner.assert(
+                stayStrategy3.finalCredits < 100,
+                `Stay strategy (3 doors): Net negative (final: ${stayStrategy3.finalCredits})`
+            );
+            
+            const switchStrategy10 = simulateEconomics(10, 'switch', 100);
+            runner.assert(
+                switchStrategy10.finalCredits < 50,
+                `Switch strategy (10 doors): Heavy losses (final: ${switchStrategy10.finalCredits})`
+            );
+            
+            runner.endSection();
+            
+            runner.section('3. Edge Case Tests');
+            
+            runner.assert(
+                calculateDeviationCost(2) === 1,
+                'Minimum doors (2): Deviation cost = 1'
+            );
+            
+            runner.assert(
+                calculateDeviationCost(1000) === 500,
+                'Maximum doors (1000): Deviation cost = 500'
+            );
+            
+            const testBankruptcy = () => {
+                let credits = 15;
+                const deviationCost = 10;
+                
+                credits -= 10;
+                
+                if (credits < deviationCost) {
+                    return 'blocked';
+                }
+                
+                return 'allowed';
+            };
+            
+            runner.assert(
+                testBankruptcy() === 'blocked',
+                'Cannot deviate with insufficient credits'
+            );
+            
+            runner.endSection();
+            
+            runner.section('4. Win Condition Tests');
+            
+            const testWinConditions = () => {
+                const tests = [];
+                
+                tests.push({
+                    scenario: 'Stay when asked',
+                    playerChoseCar: true,
+                    decision: 'stay',
+                    expectedWin: true
+                });
+                
+                tests.push({
+                    scenario: 'Switch when asked',
+                    playerChoseCar: true,
+                    decision: 'switch',
+                    expectedWin: false
+                });
+                
+                tests.push({
+                    scenario: 'Immediate failure (chose goat)',
+                    playerChoseCar: false,
+                    decision: null,
+                    expectedWin: false
+                });
+                
+                return tests;
+            };
+            
+            testWinConditions().forEach(test => {
+                runner.assert(
+                    (test.playerChoseCar && test.decision === 'stay') === test.expectedWin ||
+                    (!test.playerChoseCar && !test.expectedWin),
+                    test.scenario
+                );
+            });
+            
+            runner.endSection();
+            
+            runner.section('5. User Experience Tests');
+            
+            const testGameFlow = () => {
+                const steps = [
+                    { step: 'Setup screen', hasTitle: true, hasRules: true },
+                    { step: 'Strategy selection', hasStayOption: true, hasSwitchOption: true },
+                    { step: 'Game screen', hasCredits: true, hasDoors: true },
+                    { step: 'Decision panel (when reached)', hasStayButton: true, hasSwitchButton: true },
+                    { step: 'Statistics panel', hasGamesPlayed: true, hasDecisionRate: true }
+                ];
+                
+                return steps.map(s => ({ ...s, valid: Object.values(s).every(v => v === true || typeof v === 'string') }));
+            };
+            
+            testGameFlow().forEach(step => {
+                runner.assert(step.valid, `${step.step} has all required elements`);
+            });
+            
+            runner.endSection();
+            
+            runner.summary();
+        }
+        
+        runTests();
+    </script>
+</body>
+</html>

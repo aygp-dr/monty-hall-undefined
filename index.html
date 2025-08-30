@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Monty Hall Problem</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <div id="setup-screen" class="screen active">
+            <h1>The Monty Hall Problem</h1>
+            <h2>According to the standard formulation</h2>
+            
+            <div class="door-selection">
+                <h3>Select number of doors:</h3>
+                <label>
+                    <input type="radio" name="doors" value="3" checked>
+                    3 doors (Classic)
+                </label>
+                <label>
+                    <input type="radio" name="doors" value="10">
+                    10 doors (Monty opens 9)
+                </label>
+                <label>
+                    <input type="radio" name="doors" value="100">
+                    100 doors (Monty opens 99)
+                </label>
+                <label>
+                    <input type="radio" name="doors" value="custom">
+                    Custom: <input type="number" id="custom-doors" min="2" max="1000" value="5"> doors (Monty opens all but yours)
+                </label>
+            </div>
+            
+            <div class="rules">
+                <h3>Rules:</h3>
+                <ul>
+                    <li>You pick a door</li>
+                    <li>Monty opens door(s) revealing goat(s)</li>
+                    <li>You decide: switch or stay?</li>
+                </ul>
+                <p class="cost-info">Entry fee: 10 credits per game</p>
+            </div>
+            
+            <button id="start-game" class="btn-primary">Start Game</button>
+        </div>
+        
+        <div id="strategy-screen" class="screen">
+            <h2>Choose Your Strategy</h2>
+            <p class="prompt">When Monty shows you goats, you will:</p>
+            
+            <div class="strategy-buttons">
+                <button id="strategy-stay" class="btn-strategy">Always Stay</button>
+                <button id="strategy-switch" class="btn-strategy">Always Switch</button>
+            </div>
+            
+            <p class="warning">Deviating from your strategy costs <span id="deviation-cost">2</span> credits</p>
+        </div>
+        
+        <div id="game-screen" class="screen">
+            <div class="credit-display">
+                <span class="player-credits">Player: <span id="player-credits">100</span> credits</span>
+                <span class="game-number">Game #<span id="game-number">1</span></span>
+                <span class="system-credits">System: <span id="system-credits">100</span> credits</span>
+            </div>
+            
+            <div class="game-message" id="game-message">Pick a door</div>
+            
+            <div id="doors-container" class="doors-container"></div>
+            
+            <div id="decision-panel" class="decision-panel hidden">
+                <p class="decision-message">Monty opened <span id="opened-count">0</span> doors showing goats</p>
+                <div class="decision-buttons">
+                    <button id="btn-stay" class="btn-decision">
+                        Stay
+                        <span class="cost-indicator">Stick with strategy (0 cost)</span>
+                    </button>
+                    <button id="btn-switch" class="btn-decision">
+                        Switch
+                        <span class="cost-indicator">Change strategy (<span class="switch-cost">0</span> credits)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="stats-panel" class="stats-panel hidden">
+            <h3>Statistics</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-label">Games played:</span>
+                    <span class="stat-value" id="stat-games">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Times asked to decide:</span>
+                    <span class="stat-value"><span id="stat-decisions">0</span> (<span id="stat-decision-pct">0</span>%)</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Strategy deviations:</span>
+                    <span class="stat-value" id="stat-deviations">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Net credit change:</span>
+                    <span class="stat-value" id="stat-net-credits">0</span>
+                </div>
+            </div>
+            <div id="probability-display" class="probability-display hidden">
+                <p>Asked to decide: <span id="prob-asked">0</span>% (expected: ~<span id="prob-expected">33</span>%)</p>
+                <p>Outcome when asked: Stay=100%, Switch=0%</p>
+            </div>
+        </div>
+        
+        <div id="game-over-screen" class="screen">
+            <h2 id="game-over-title">Game Over</h2>
+            <p id="game-over-message"></p>
+            <div id="final-stats"></div>
+            <button id="new-game" class="btn-primary">New Game</button>
+        </div>
+    </div>
+    
+    <script src="game.js"></script>
+</body>
+</html>
